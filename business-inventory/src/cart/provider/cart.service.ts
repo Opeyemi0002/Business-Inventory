@@ -13,6 +13,7 @@ import { User } from '../../user/user.entity';
 import { CartItem } from '../cart-item.entity';
 import { AddToCartDto } from '../Dto/add-to-cart.dto';
 import { Product } from '../../product/product.entity';
+import { RemoveFromCartDto } from '../Dto/remove-from-cart.dto';
 
 @Injectable()
 export class CartService {
@@ -122,5 +123,12 @@ export class CartService {
       );
       throw new InternalServerErrorException('Internal server error');
     }
+  }
+
+  removeFromCart(userId: number, removeFromCartDto: RemoveFromCartDto) {
+    try {
+      //find User
+      //findcart
+    } catch (err) {}
   }
 }
