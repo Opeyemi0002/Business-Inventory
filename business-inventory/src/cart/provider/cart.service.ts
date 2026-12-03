@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   HttpException,
   Injectable,
   InternalServerErrorException,
@@ -125,10 +126,72 @@ export class CartService {
     }
   }
 
-  removeFromCart(userId: number, removeFromCartDto: RemoveFromCartDto) {
+  async removeFromCart(userId: number, removeFromCartDto: RemoveFromCartDto) {
     try {
-      //find User
-      //findcart
-    } catch (err) {}
+      await this.cartRepository.manager.transaction(async (manager) => {
+        const users = manager.getRepository(User);
+        const carts = manager.getRepository(Cart);
+        const cartItems = manager.getRepository(CartItem);
+
+        const findUser = await users.findOne({
+          where: { id: userId },
+          lock: { mode: 'pessimistic_write' },
+        });
+        if (!findUser) {
+          throw new NotFoundException('User not found');
+        }
+        const findCart = await carts.findOne({
+          where: { user: { id: userId } },
+        });
+        if (!findCart) {
+          throw new NotFoundException('Cart not found');
+        }
+
+        const findCartItem = await cartItems.findOne({
+          where: {
+            cart: { id: findCart.id },
+            product: { id: removeFromCartDto.productId },
+          },
+        });
+        if (!findCartItem) {
+          throw new NotFoundException('Product not found in the cart');
+        }
+
+        if (removeFromCartDto.quantity > findCartItem.quantity) {
+          throw new ConflictException(
+            `Please check again, maximum quantity that can be removed is ${findCartItem.quantity}`,
+          );
+        }
+        const newQuantity = findCartItem.quantity - removeFromCartDto.quantity;
+
+        if (newQuantity === 0) {
+          await cartItems.delete(findCartItem.id);
+        }
+
+        await cartItems.save({
+          id: findCartItem.id,
+          quantity: newQuantity,
+        });
+
+        await carts.save({
+          id: findCart.id,
+          lastActivityAt: new Date(),
+        });
+      });
+
+      return {
+        status: 'success',
+        message: 'product removed succesfully',
+      };
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      }
+      this.logger.error(
+        'error removing product from cart',
+        err instanceof Error ? err.stack : undefined,
+      );
+      throw new InternalServerErrorException('Internal server error');
+    }
   }
 }
