@@ -16,6 +16,8 @@ import { USER_KEY } from '../auth/constants/user.constant';
 import { ApproveProductDto } from './Dto/approve-product.dto';
 import { Auth } from '../auth/decorator/auth.decorator';
 import { AuthType } from '../auth/enum/auth.type';
+import { ProductQuantityDto } from './Dto/product-quantity.dto';
+import { BusinessProductParamDto } from './Dto/business-product-param.dto';
 
 @Controller('product')
 export class ProductController {
@@ -56,6 +58,21 @@ export class ProductController {
   @Get('/get-product/:businessId/:productId')
   async getProduct(@Param() approveProductDto: ApproveProductDto) {
     return this.productService.getProduct(approveProductDto);
+  }
+
+  @Post(':productId/:businessId/add-to-stock')
+  async addToProductStock(
+    @Req() req: Request & { [USER_KEY]: { sub: number } },
+    @Param() businessProductParamDto: BusinessProductParamDto,
+    @Body()
+    productQuantityDto: ProductQuantityDto,
+  ) {
+    const userId = req[USER_KEY].sub;
+    return this.productService.increaseProductQuantity(
+      userId,
+      businessProductParamDto,
+      productQuantityDto,
+    );
   }
 
   @Delete('delete-post/:businessId/:productId')

@@ -5,6 +5,8 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  Post,
+  Req,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from '../product.entity';
@@ -14,6 +16,8 @@ import { UserService } from '../../user/provider/user.service';
 import { BusinessService } from '../../BusinessTemp/provider/business.service';
 import { CategoryService } from '../../category/provider/category.service';
 import { ApproveProductDto } from '../Dto/approve-product.dto';
+import { BusinessProductParamDto } from '../Dto/business-product-param.dto';
+import { ProductQuantityDto } from '../Dto/product-quantity.dto';
 
 @Injectable()
 export class ProductService {
@@ -164,6 +168,14 @@ export class ProductService {
     }
   }
 
+  increaseProductQuantity(
+    userId: number,
+    businessProductParamDto: BusinessProductParamDto,
+    productQuantityDto: ProductQuantityDto,
+  ) {
+    try {
+    } catch (err) {}
+  }
   async deleteProduct(userId: number, approveProductDto: ApproveProductDto) {
     try {
       const BusinessMember = await this.businessService.findBusinessMember(
