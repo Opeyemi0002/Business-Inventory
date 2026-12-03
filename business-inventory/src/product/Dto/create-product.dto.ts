@@ -6,6 +6,7 @@ import {
   IsString,
   Min,
   Matches,
+  IsPositive,
 } from 'class-validator';
 
 export class CreateProductDto {
@@ -43,6 +44,15 @@ export class CreateProductDto {
       'Enter a price like 500 or 500.50, with up to 10 whole digits and 2 decimal places.',
   })
   price: string;
+
+  @ApiPropertyOptional({
+    description: 'The quantity of product that are added to stock',
+    example: '10',
+  })
+  @IsOptional()
+  @IsInt()
+  @IsPositive()
+  stock: number;
 
   @IsInt()
   @Min(1)
