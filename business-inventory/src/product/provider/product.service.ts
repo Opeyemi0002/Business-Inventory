@@ -5,8 +5,6 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
-  Post,
-  Req,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from '../product.entity';
@@ -21,7 +19,7 @@ import { ProductQuantityDto } from '../Dto/product-quantity.dto';
 
 @Injectable()
 export class ProductService {
-  private readonly Logger = new Logger(ProductService.name);
+  private readonly logger = new Logger(ProductService.name);
   constructor(
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
@@ -38,7 +36,7 @@ export class ProductService {
       // find
       const findUser = await this.userService.findById(userId);
       if (!findUser) {
-        this.Logger.warn('Non-user attempting to create product');
+        this.logger.warn('Non-user attempting to create product');
         throw new NotFoundException('User not found');
       }
       // find if he/she is business memeber
@@ -76,7 +74,7 @@ export class ProductService {
       if (err instanceof HttpException) {
         throw err;
       }
-      this.Logger.error(
+      this.logger.error(
         'error creating product',
         err instanceof Error ? err.stack : undefined,
       );
@@ -119,7 +117,7 @@ export class ProductService {
       if (err instanceof HttpException) {
         throw err;
       }
-      this.Logger.error(
+      this.logger.error(
         'Unknown error',
         err instanceof Error ? err.stack : undefined,
       );
@@ -139,7 +137,7 @@ export class ProductService {
         throw err;
       }
 
-      this.Logger.error('Error', err instanceof Error ? err.stack : undefined);
+      this.logger.error('Error', err instanceof Error ? err.stack : undefined);
       throw new InternalServerErrorException('Internal server error');
     }
   }
@@ -163,18 +161,59 @@ export class ProductService {
       if (err instanceof HttpException) {
         throw err;
       }
-      this.Logger.error('error', err instanceof Error ? err.stack : undefined);
+      this.logger.error('error', err instanceof Error ? err.stack : undefined);
       throw new InternalServerErrorException('Internal server error');
     }
   }
 
-  increaseProductQuantity(
+  async increaseProductQuantity(
     userId: number,
     businessProductParamDto: BusinessProductParamDto,
     productQuantityDto: ProductQuantityDto,
   ) {
     try {
-    } catch (err) {}
+      const findUser = await this.userService.findById(userId);
+      if (!findUser) {
+        throw new NotFoundException('User not found');
+      }
+      const findBusinessMember = await this.businessService.findBusinessMember(
+        userId,
+        businessProductParamDto.businessId,
+      );
+
+      if (!findBusinessMember) {
+        throw new ForbiddenException('You are allowed to access this page');
+      }
+
+      const findProduct = await this.productRepository.findOneBy({
+        id: businessProductParamDto.productId,
+      });
+
+      if (!findProduct) {
+        throw new NotFoundException('Product not found');
+      }
+      const productNewQuantity =
+        productQuantityDto.quantity + findProduct.stock;
+
+      await this.productRepository.save({
+        id: findProduct.id,
+        stock: productNewQuantity,
+      });
+
+      return {
+        status: 'success',
+        message: `${findProduct.name} stock have been updated successfully`,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      }
+      this.logger.error(
+        'error updating product quantity',
+        err instanceof Error ? err.stack : undefined,
+      );
+      throw new InternalServerErrorException('Internal server error');
+    }
   }
   async deleteProduct(userId: number, approveProductDto: ApproveProductDto) {
     try {
@@ -209,7 +248,7 @@ export class ProductService {
       if (err instanceof HttpException) {
         throw err;
       }
-      this.Logger.error('Error', err instanceof Error ? err.stack : undefined);
+      this.logger.error('Error', err instanceof Error ? err.stack : undefined);
       throw new InternalServerErrorException('Internal server error');
     }
   }

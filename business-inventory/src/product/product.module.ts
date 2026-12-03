@@ -7,6 +7,8 @@ import { UserModule } from '../user/user.module';
 import { BusinessMember } from '../BusinessTemp/Business-member.entity';
 import { BusinessModule } from '../BusinessTemp/business.module';
 import { CategoryModule } from '../category/category.module';
+import { User } from '../user/user.entity';
+import { Business } from '../BusinessTemp/business.entity';
 
 @Module({
   imports: [
