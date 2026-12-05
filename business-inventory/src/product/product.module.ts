@@ -4,15 +4,16 @@ import { ProductController } from './product.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Product } from './product.entity';
 import { UserModule } from '../user/user.module';
-import { BusinessMember } from '../BusinessTemp/Business-member.entity';
+
 import { BusinessModule } from '../BusinessTemp/business.module';
 import { CategoryModule } from '../category/category.module';
-import { User } from '../user/user.entity';
 import { Business } from '../BusinessTemp/business.entity';
+import { BusinessMember } from '../BusinessTemp/Business-member.entity';
+import { User } from '../user/user.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Product]),
+    TypeOrmModule.forFeature([Product, Business, BusinessMember, User]),
     UserModule,
     BusinessModule,
     CategoryModule,

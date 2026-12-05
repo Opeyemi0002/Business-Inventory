@@ -185,8 +185,11 @@ export class ProductService {
         throw new ForbiddenException('You are allowed to access this page');
       }
 
-      const findProduct = await this.productRepository.findOneBy({
-        id: businessProductParamDto.productId,
+      const findProduct = await this.productRepository.findOne({
+        where: {
+          id: businessProductParamDto.productId,
+          business: { id: businessProductParamDto.businessId },
+        },
       });
 
       if (!findProduct) {
