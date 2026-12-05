@@ -163,19 +163,19 @@ export class CartService {
           );
         }
 
+        await carts.save({
+          id: findCart.id,
+          lastActivityAt: new Date(),
+        });
         if (removeFromCartDto.quantity === findCartItem.quantity) {
           await cartItems.delete(findCartItem.id);
+          return;
         }
         const newQuantity = findCartItem.quantity - removeFromCartDto.quantity;
 
         await cartItems.save({
           id: findCartItem.id,
           quantity: newQuantity,
-        });
-
-        await carts.save({
-          id: findCart.id,
-          lastActivityAt: new Date(),
         });
       });
 
