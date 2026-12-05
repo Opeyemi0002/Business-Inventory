@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   Param,
   ParseIntPipe,
   Post,
@@ -17,7 +18,7 @@ import { RemoveFromCartDto } from './Dto/remove-from-cart.dto';
 export class CartController {
   constructor(private readonly cartService: CartService) {}
 
-  @Post('items')
+  @Post('add-items')
   async addProductToCart(
     @Req() request: Request & { [USER_KEY]: { sub: number } },
     @Body()
@@ -25,6 +26,15 @@ export class CartController {
   ) {
     const userId = request[USER_KEY].sub;
     return this.cartService.addToCart(userId, addToCartDto);
+  }
+
+  @Get('view-cart')
+  async viewYourCart(
+    @Req() request: Request & { [USER_KEY]: { sub: number } },
+  ) {
+    const userId = request[USER_KEY].sub;
+
+    return await this.cartService.viewCart(userId);
   }
 
   @Delete('remove-item')

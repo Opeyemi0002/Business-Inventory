@@ -6,9 +6,13 @@ import { Cart } from './cart.entity';
 import { CartItem } from './cart-item.entity';
 import { User } from '../user/user.entity';
 import { Product } from '../product/product.entity';
+import { UserModule } from '../user/user.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Cart, CartItem, User, Product])],
+  imports: [
+    TypeOrmModule.forFeature([Cart, CartItem, User, Product]),
+    UserModule,
+  ],
   controllers: [CartController],
   providers: [CartService],
 })

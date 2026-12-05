@@ -15,11 +15,13 @@ import { CartItem } from '../cart-item.entity';
 import { AddToCartDto } from '../Dto/add-to-cart.dto';
 import { Product } from '../../product/product.entity';
 import { RemoveFromCartDto } from '../Dto/remove-from-cart.dto';
+import { UserService } from '../../user/provider/user.service';
 
 @Injectable()
 export class CartService {
   private readonly logger = new Logger(CartService.name);
   constructor(
+    private readonly userService: UserService,
     @InjectRepository(Cart)
     private readonly cartRepository: Repository<Cart>,
   ) {}
@@ -189,6 +191,35 @@ export class CartService {
       }
       this.logger.error(
         'error removing product from cart',
+        err instanceof Error ? err.stack : undefined,
+      );
+      throw new InternalServerErrorException('Internal server error');
+    }
+  }
+  async viewCart(userId: number) {
+    try {
+      const findUser = await this.userService.findById(userId);
+      if (!findUser) {
+        throw new NotFoundException('User not found');
+      }
+      const findCart = await this.cartRepository.findOne({
+        where: { user: { id: userId } },
+        relations: { items: { product: true } },
+      });
+
+      if (!findCart) {
+        throw new NotFoundException('Cart not found');
+      }
+      return {
+        status: 'success',
+        data: findCart,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      }
+      this.logger.error(
+        'error finding the cart',
         err instanceof Error ? err.stack : undefined,
       );
       throw new InternalServerErrorException('Internal server error');
