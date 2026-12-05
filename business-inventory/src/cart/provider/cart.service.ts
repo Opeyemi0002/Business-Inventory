@@ -162,11 +162,11 @@ export class CartService {
             `Please check again, maximum quantity that can be removed is ${findCartItem.quantity}`,
           );
         }
-        const newQuantity = findCartItem.quantity - removeFromCartDto.quantity;
 
-        if (newQuantity === 0) {
+        if (removeFromCartDto.quantity === findCartItem.quantity) {
           await cartItems.delete(findCartItem.id);
         }
+        const newQuantity = findCartItem.quantity - removeFromCartDto.quantity;
 
         await cartItems.save({
           id: findCartItem.id,

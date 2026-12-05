@@ -16,6 +16,8 @@ import { CategoryService } from '../../category/provider/category.service';
 import { ApproveProductDto } from '../Dto/approve-product.dto';
 import { BusinessProductParamDto } from '../Dto/business-product-param.dto';
 import { ProductQuantityDto } from '../Dto/product-quantity.dto';
+import { User } from '../../user/user.entity';
+import { BusinessMember } from '../../BusinessTemp/Business-member.entity';
 
 @Injectable()
 export class ProductService {
@@ -172,40 +174,46 @@ export class ProductService {
     productQuantityDto: ProductQuantityDto,
   ) {
     try {
-      const findUser = await this.userService.findById(userId);
-      if (!findUser) {
-        throw new NotFoundException('User not found');
-      }
-      const findBusinessMember = await this.businessService.findBusinessMember(
-        userId,
-        businessProductParamDto.businessId,
-      );
+      await this.productRepository.manager.transaction(async (manager) => {
+        const users = manager.getRepository(User);
+        const businessMembers = manager.getRepository(BusinessMember);
+        const products = manager.getRepository(Product);
 
-      if (!findBusinessMember) {
-        throw new ForbiddenException('You are allowed to access this page');
-      }
+        const finduser = await users.findOneBy({ id: userId });
+        if (!finduser) {
+          throw new NotFoundException('User not found');
+        }
+        const businessMember = await businessMembers.findOne({
+          where: {
+            user: { id: userId },
+            business: { id: businessProductParamDto.businessId },
+          },
+        });
+        if (!businessMember) {
+          throw new ForbiddenException(
+            'You are forbidden to make this request',
+          );
+        }
+        const product = await products.findOne({
+          where: {
+            id: businessProductParamDto.productId,
+            business: { id: businessProductParamDto.businessId },
+          },
+          lock: { mode: 'pessimistic_write' },
+        });
+        if (!product) {
+          throw new NotFoundException('Product not found');
+        }
+        const newProductQuantity = productQuantityDto.quantity + product.stock;
 
-      const findProduct = await this.productRepository.findOne({
-        where: {
-          id: businessProductParamDto.productId,
-          business: { id: businessProductParamDto.businessId },
-        },
+        await products.save({
+          id: product.id,
+          stock: newProductQuantity,
+        });
       });
-
-      if (!findProduct) {
-        throw new NotFoundException('Product not found');
-      }
-      const productNewQuantity =
-        productQuantityDto.quantity + findProduct.stock;
-
-      await this.productRepository.save({
-        id: findProduct.id,
-        stock: productNewQuantity,
-      });
-
       return {
         status: 'success',
-        message: `${findProduct.name} stock have been updated successfully`,
+        message: 'product stock has been updated',
       };
     } catch (err) {
       if (err instanceof HttpException) {
