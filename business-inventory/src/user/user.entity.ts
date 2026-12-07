@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { BusinessMember } from '../BusinessTemp/Business-member.entity';
 import { Cart } from '../cart/cart.entity';
+import { Order } from '../Order/order.entity';
 
 @Entity()
 export class User {
@@ -81,6 +82,8 @@ export class User {
 
   @OneToOne(() => Cart, (cart) => cart.user)
   cart: Cart;
+  @OneToOne(() => Order, (order) => order.user)
+  order: Order;
 
   @CreateDateColumn()
   createdAt: Date;

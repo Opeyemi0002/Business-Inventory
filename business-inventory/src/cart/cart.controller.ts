@@ -28,7 +28,7 @@ export class CartController {
     return this.cartService.addToCart(userId, addToCartDto);
   }
 
-  @Get('view-cart')
+  @Get('view')
   async viewYourCart(
     @Req() request: Request & { [USER_KEY]: { sub: number } },
   ) {

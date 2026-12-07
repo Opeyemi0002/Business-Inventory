@@ -71,6 +71,9 @@ export class Product {
   @OneToMany(() => CartItem, (cartitem) => cartitem.product)
   cartItems: CartItem[];
 
+  @OneToMany(() => OrderItem, (orderItem) => orderItem.product)
+  orderItems: OrderItem[];
+
   @CreateDateColumn()
   createdAt: Date;
 
