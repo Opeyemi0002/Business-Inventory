@@ -1,6 +1,15 @@
-import { OneToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  DeleteDateColumn,
+  Entity,
+  OneToMany,
+  OneToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { OrderItem } from './OrderItem.entity';
 import { User } from '../user/user.entity';
+import { OrderStatus } from './enum/order-status.enum';
 
 @Entity()
 export class Order {
@@ -10,11 +19,22 @@ export class Order {
   @OneToOne(() => User, (user) => user.order)
   user: User;
 
-  business: Business;
-
+  @OneToMany(() => OrderItem, (orderItem) => orderItem.order)
   items: OrderItem[];
 
-  status: boolean;
+  @Column({
+    type: 'numeric',
+    precision: 12,
+    scale: 2,
+  })
+  totalPrice: string;
+
+  @Column({
+    type: 'enum',
+    enum: OrderStatus,
+    default: OrderStatus.PENDING,
+  })
+  status: OrderStatus;
 
   @CreateDateColumn()
   createdAt: Date;
