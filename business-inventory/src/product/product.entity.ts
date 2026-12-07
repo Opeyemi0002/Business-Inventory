@@ -11,6 +11,7 @@ import {
 import { Business } from '../BusinessTemp/business.entity';
 import { Category } from '../category/category.entity';
 import { CartItem } from '../cart/cart-item.entity';
+import { OrderItem } from '../Order/OrderItem.entity';
 
 @Entity()
 export class Product {

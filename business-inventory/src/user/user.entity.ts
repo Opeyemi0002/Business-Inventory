@@ -83,7 +83,7 @@ export class User {
   @OneToOne(() => Cart, (cart) => cart.user)
   cart: Cart;
   @OneToOne(() => Order, (order) => order.user)
-  order: Order;
+  orders: Order[];
 
   @CreateDateColumn()
   createdAt: Date;
