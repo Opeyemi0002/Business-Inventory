@@ -12,6 +12,7 @@ import {
 import { OrderItem } from './OrderItem.entity';
 import { User } from '../user/user.entity';
 import { OrderStatus } from './enum/order-status.enum';
+import { Business } from '../BusinessTemp/business.entity';
 
 @Entity()
 export class Order {
@@ -24,13 +25,21 @@ export class Order {
   @OneToMany(() => OrderItem, (orderItem) => orderItem.order)
   items: OrderItem[];
 
-  business;
+  @ManyToOne(() => Business, (business) => business.orders, { nullable: false })
+  business: Business;
+
   @Column({
     type: 'numeric',
     precision: 12,
     scale: 2,
   })
   totalPrice: string;
+
+  @Column({
+    type: 'varchar',
+    nullable: false,
+  })
+  currency: string;
 
   @Column({
     type: 'enum',

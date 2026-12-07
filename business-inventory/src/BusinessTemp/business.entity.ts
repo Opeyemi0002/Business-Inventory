@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { BusinessMember } from './Business-member.entity';
 import { Product } from '../product/product.entity';
+import { Order } from '../Order/order.entity';
 
 @Entity()
 export class Business {
@@ -69,6 +70,9 @@ export class Business {
 
   @OneToMany(() => Product, (product) => product.business)
   products: Product[];
+
+  @OneToMany(() => Order, (order) => order.business)
+  orders: Order[];
 
   @CreateDateColumn()
   createdAt: Date;
