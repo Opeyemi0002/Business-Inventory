@@ -19,15 +19,6 @@ export class Order {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => User, (user) => user.orders)
-  user: User;
-
-  @OneToMany(() => OrderItem, (orderItem) => orderItem.order)
-  items: OrderItem[];
-
-  @ManyToOne(() => Business, (business) => business.orders, { nullable: false })
-  business: Business;
-
   @Column({
     type: 'numeric',
     precision: 12,
@@ -47,6 +38,15 @@ export class Order {
     default: OrderStatus.PENDING,
   })
   status: OrderStatus;
+
+  @ManyToOne(() => User, (user) => user.orders, { nullable: false })
+  user: User;
+
+  @OneToMany(() => OrderItem, (orderItem) => orderItem.order)
+  items: OrderItem[];
+
+  @ManyToOne(() => Business, (business) => business.orders, { nullable: false })
+  business: Business;
 
   @CreateDateColumn()
   createdAt: Date;

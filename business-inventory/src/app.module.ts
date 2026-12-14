@@ -19,6 +19,7 @@ import { BusinessModule } from './BusinessTemp/business.module';
 import { ProductModule } from './product/product.module';
 import { CategoryModule } from './category/category.module';
 import { CartModule } from './cart/cart.module';
+import { OrderModule } from './Order/order.module';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { CartModule } from './cart/cart.module';
     ProductModule,
     CategoryModule,
     CartModule,
+    OrderModule,
   ],
   controllers: [AppController],
   providers: [
