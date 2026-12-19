@@ -14,6 +14,10 @@ import { Order } from '../order.entity';
 import { Repository } from 'typeorm';
 import { User } from '../../user/user.entity';
 import { Cart } from '../../cart/cart.entity';
+import { Business } from '../../BusinessTemp/business.entity';
+import { Product } from '../../product/product.entity';
+import { CartItem } from '../../cart/cart-item.entity';
+import { OrderItem } from '../OrderItem.entity';
 
 @Injectable()
 export class OrderService {
@@ -30,7 +34,11 @@ export class OrderService {
     try {
       await this.orderRepository.manager.transaction(async (manager) => {
         const users = manager.getRepository(User);
+        const products = manager.getRepository(Product);
         const carts = manager.getRepository(Cart);
+        const cartItems = manager.getRepository(CartItem);
+        const orders = manager.getRepository(Order);
+        const orderItems = manager.getRepository(OrderItem);
 
         const findUser = await users.findOne({
           where: { id: userId },
@@ -51,6 +59,7 @@ export class OrderService {
         if (findCart.items.length === 0) {
           throw new BadRequestException('Cart is empty');
         }
+
         const toMinorInt = (price: string) => {
           const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(price);
 
@@ -62,6 +71,45 @@ export class OrderService {
           const result = BigInt(match[1]) * 100n + BigInt(decimal);
           return result;
         };
+
+        const formatAmount = (amount: bigint): string => {
+          const whole = amount.toString().padStart(3, '0');
+
+          return `${whole.slice(0, -2)}.${whole.slice(-2)}`;
+        };
+        type orderGroup = {
+          business: Business;
+          total: bigint;
+          item: {
+            product: Product;
+            quantity: number;
+          }[];
+        };
+
+        const businessGroups = new Map<number, orderGroup>();
+
+        for (const item of findCart.items) {
+          if (!item.product) {
+            throw new NotFoundException(
+              `A product in your cart is no longer available`,
+            );
+          }
+        }
+        const sortedItems = [...findCart.items].sort(
+          (a, b) => a.product.id - b.product.id,
+        );
+
+        for (const item of sortedItems) {
+          if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+            throw new BadRequestException('Invalid cart quantity');
+          }
+          const product = await products
+            .createQueryBuilder('product')
+            .innerJoinAndSelect('product.business', 'Business')
+            .where('product.id= :productId', { productId: item.product.id })
+            .setLock('pessimistic_write', undefined, ['product'])
+            .getOne();
+        }
       });
     } catch (err) {
       if (err instanceof HttpException) {
